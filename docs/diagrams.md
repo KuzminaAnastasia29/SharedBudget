@@ -194,3 +194,74 @@ flowchart TD
     Tab4 --> Rates[Актуальні курси валют НБУ]
     Tab4 -->|Вихід| Login
 ```
+
+## 5. ER-діаграма
+
+```mermaid
+erDiagram
+    USERS ||--o{ GROUP_MEMBERS : "бере участь"
+    BUDGET_GROUPS ||--|{ GROUP_MEMBERS : "містить"
+    BUDGET_GROUPS ||--o{ TRANSACTIONS : "включає"
+    BUDGET_GROUPS ||--o{ SAVINGS_GOALS : "має цілі"
+    BUDGET_GROUPS ||--o{ CATEGORIES : "має кастомні"
+    USERS ||--o{ TRANSACTIONS : "створює"
+    CATEGORIES ||--o{ TRANSACTIONS : "класифікує"
+
+    USERS {
+        int id PK
+        varchar username
+        varchar email UK
+        varchar password_hash
+        timestamptz created_at
+    }
+
+    BUDGET_GROUPS {
+        int id PK
+        varchar title
+        char base_currency
+        numeric monthly_limit
+        varchar invite_code UK
+    }
+
+    GROUP_MEMBERS {
+        int group_id PK, FK
+        int user_id PK, FK
+        varchar role
+    }
+
+    CATEGORIES {
+        int id PK
+        int group_id FK
+        varchar name
+        varchar type
+        char color_hex
+    }
+
+    TRANSACTIONS {
+        int id PK
+        int group_id FK
+        int user_id FK
+        int category_id FK
+        varchar type
+        numeric amount
+        char currency
+        numeric exchange_rate
+        numeric converted_amount
+        timestamptz transaction_date
+    }
+
+    SAVINGS_GOALS {
+        int id PK
+        int group_id FK
+        varchar title
+        numeric target_amount
+        numeric current_amount
+        date deadline
+    }
+
+    CURRENCY_RATES {
+        char currency_code PK
+        numeric rate_to_uah
+        timestamptz updated_at
+    }
+```
