@@ -16,4 +16,5 @@
 - [x] **Розділ 6:** Реалізовано локальну БД Room (`BudgetDao.kt`, `AppDatabase.kt`) та ER-діаграму PostgreSQL.
 - [x] **Розділ 7:** Інтегровано API курсів валют НБУ (`NetworkModule.kt`) та сервіс автоконвертації (`CurrencyConverter.kt`).
 - [x] **Розділ 8:** Спроектовано серверну архітектуру FastAPI + PostgreSQL (`backend/app/database.py`, `schemas.py`, `requirements.txt`).
-- [ ] **Розділи 9–10:** У розробці.
+- [x] Розділ 9: Реалізовано обробники REST API, SQL-взаємодію та серверний сервіс конвертації (routers.py, services.py, main.py).
+- [x] Розділ 10: Проведено модульне та інтеграційне тестування системи (backend/tests/test_api.py, Swagger UI).
