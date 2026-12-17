@@ -34,4 +34,5 @@ interface BudgetDao {
     // Отримання курсу конкретної валюти з локального кешу
     @Query("SELECT * FROM currency_rates WHERE currency_code = :code LIMIT 1")
     suspend fun getCurrencyRate(code: String): CurrencyRateEntity?
+
 }

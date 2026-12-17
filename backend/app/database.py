@@ -7,7 +7,7 @@ load_dotenv()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://postgres:postgres@localhost:5432/shared_budget"
+    "postgresql://postgres:nastya2901@localhost:5432/shared_budget"
 )
 
 

@@ -99,4 +99,19 @@ INSERT INTO categories (group_id, name, type, icon_name, color_hex) VALUES
 (NULL, 'Комунальні послуги', 'expense', 'ic_utilities', '#2196F3'),
 (NULL, 'Транспорт', 'expense', 'ic_transport', '#607D8B'),
 (NULL, 'Розваги', 'expense', 'ic_entertainment', '#9C27B0'),
-(NULL, 'Здоров''я', 'expense', '
+(NULL, 'Здоров''я', 'expense', 'ic_health', '#F44336'),
+(NULL, 'Зарплата', 'income', 'ic_salary', '#4CAF50'),
+(NULL, 'Інше', 'expense', 'ic_other', '#9E9E9E');
+
+-- Тестовий користувач та базова група (id = 1) для роботи додатку
+INSERT INTO users (username, email, password_hash)
+VALUES ('Anastasia', 'anastasia@example.com', 'hashed_password_123')
+ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO budget_groups (title, description, base_currency, monthly_limit, invite_code, created_by)
+VALUES ('Сімейний бюджет', 'Основна група витрат', 'UAH', 25000.00, 'FAMILY01', 1)
+ON CONFLICT (invite_code) DO NOTHING;
+
+INSERT INTO group_members (group_id, user_id, role)
+VALUES (1, 1, 'owner')
+ON CONFLICT (group_id, user_id) DO NOTHING;

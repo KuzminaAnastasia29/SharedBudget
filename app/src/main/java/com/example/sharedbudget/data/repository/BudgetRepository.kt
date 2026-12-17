@@ -4,7 +4,13 @@ import com.example.sharedbudget.data.local.dao.BudgetDao
 import com.example.sharedbudget.data.local.entity.TransactionEntity
 import com.example.sharedbudget.data.remote.api.BudgetApiService
 import com.example.sharedbudget.data.remote.api.NbuApiService
+import com.example.sharedbudget.data.remote.dto.CategoryDto
+import com.example.sharedbudget.data.remote.dto.ContributeGoalRequest
+import com.example.sharedbudget.data.remote.dto.CreateGoalRequest
 import com.example.sharedbudget.data.remote.dto.CreateTransactionRequest
+import com.example.sharedbudget.data.remote.dto.GoalDto
+import com.example.sharedbudget.data.remote.dto.GroupBalanceDto
+import com.example.sharedbudget.data.remote.dto.GroupDetailsDto
 import com.example.sharedbudget.data.remote.dto.toEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -15,12 +21,10 @@ class BudgetRepository(
     private val nbuApi: NbuApiService,
     private val budgetDao: BudgetDao
 ) {
-    // Потік транзакцій із локальної БД (автоматично оновлює UI)
     fun observeTransactions(groupId: Int): Flow<List<TransactionEntity>> {
         return budgetDao.getTransactionsByGroup(groupId)
     }
 
-    // Синхронізація транзакцій із сервером
     suspend fun syncTransactions(groupId: Int): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val response = budgetApi.getGroupTransactions(groupId)
@@ -36,7 +40,6 @@ class BudgetRepository(
         }
     }
 
-    // Додавання нової витрати з подальшим кешуванням у Room
     suspend fun addTransaction(request: CreateTransactionRequest): Result<TransactionEntity> =
         withContext(Dispatchers.IO) {
             try {
@@ -53,7 +56,107 @@ class BudgetRepository(
             }
         }
 
-    // Оновлення локального кешу курсів валют через API НБУ
+    suspend fun deleteTransaction(transactionId: Int): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.deleteTransaction(transactionId)
+            if (response.isSuccessful) {
+                budgetDao.deleteTransactionById(transactionId)
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Не вдалося видалити: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getGroupBalance(groupId: Int): Result<GroupBalanceDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.getGroupBalance(groupId)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Помилка балансу: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getCategories(): Result<List<CategoryDto>> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.getCategories()
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Помилка категорій: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getSavingsGoals(groupId: Int): Result<List<GoalDto>> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.getSavingsGoals(groupId)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Помилка цілей: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun createSavingsGoal(
+        groupId: Int,
+        title: String,
+        targetAmount: Double,
+        deadline: String?
+    ): Result<GoalDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.createSavingsGoal(
+                groupId,
+                CreateGoalRequest(title = title, targetAmount = targetAmount, deadline = deadline)
+            )
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Не вдалося створити ціль: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun contributeToGoal(goalId: Int, amount: Double): Result<GoalDto> =
+        withContext(Dispatchers.IO) {
+            try {
+                val response = budgetApi.contributeToGoal(goalId, ContributeGoalRequest(amount))
+                if (response.isSuccessful && response.body() != null) {
+                    Result.success(response.body()!!)
+                } else {
+                    Result.failure(Exception("Не вдалося поповнити ціль: ${response.code()}"))
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    suspend fun getGroupDetails(groupId: Int): Result<GroupDetailsDto> = withContext(Dispatchers.IO) {
+        try {
+            val response = budgetApi.getGroupDetails(groupId)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(Exception("Помилка деталей групи: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun refreshCurrencyRates(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             val response = nbuApi.getExchangeRates()
